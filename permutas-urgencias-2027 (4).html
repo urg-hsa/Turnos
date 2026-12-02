@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Permutas de turnos · Urgencias 2027</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f7fb;--card:#fff;--ink:#1b2a41;--mut:#5b6b82;--line:#d5deea;--acc:#1f3864;--accf:#fff;--warn-bg:#fff4d6;--warn:#7a5200;--ok:#e3efea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--card:#18212d;--ink:#e6edf6;--mut:#9aabc0;--line:#2b3a4e;--acc:#8fb4ee;--accf:#10161f;--warn-bg:#3a2f12;--warn:#f1cd7a;--ok:#1d3029}}
+:root[data-theme="dark"]{--bg:#10161f;--card:#18212d;--ink:#e6edf6;--mut:#9aabc0;--line:#2b3a4e;--acc:#8fb4ee;--accf:#10161f;--warn-bg:#3a2f12;--warn:#f1cd7a;--ok:#1d3029}
+html{height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:20px;margin:0 0 2px;color:var(--acc)}
+p.sub{margin:0 0 16px;color:var(--mut);font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:bold;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+label:first-child{margin-top:0}
+select,input{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.cand{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--card)}
+.cand b{font-size:15px}.cand small{color:var(--mut)}
+.cand .what{margin-top:4px;font-size:14px}
+.w{margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13px}
+.n{background:var(--ok);padding:7px 9px;border-radius:8px;font-size:13px;margin-top:8px}
+.r{margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--ok);font-size:13px;font-weight:bold}
+.empty{color:var(--mut);padding:8px 2px}
+footer{color:var(--mut);font-size:12px;margin-top:18px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mh button{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:18px}
+.mh button:disabled{opacity:.35}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cg i{font-style:normal;text-align:center;font-size:12px;color:var(--mut);font-weight:bold}
+.c{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit}
+.c em{font-style:normal;font-size:12px}.c u{text-decoration:none;font-weight:bold;font-size:15px}
+button.c{cursor:pointer;color:var(--ink)}
+.c.D{background:var(--dbg)}.c.N{background:var(--nbg);color:var(--nfg)}.c.E{background:var(--warn-bg);color:var(--warn)}
+.c.sel{outline:3px solid var(--acc);outline-offset:1px}
+:root{--dbg:#dce6f2;--nbg:#1f3864;--nfg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dbg:#27415f;--nbg:#8fb4ee;--nfg:#10161f}}
+:root[data-theme="dark"]{--dbg:#27415f;--nbg:#8fb4ee;--nfg:#10161f}
+
+:root{--want:#1e7a4c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--want:#5fd39a}}
+:root[data-theme="dark"]{--want:#5fd39a}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;padding:9px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font:inherit;font-weight:bold;font-size:13px;cursor:pointer}
+.seg button.on{border-color:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.pk{font-size:13px;color:var(--mut);margin-bottom:8px}.pk b{color:var(--ink)}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:2px solid transparent}
+.lg.sel{border-color:var(--acc)}.lg.want{border-color:var(--want)}
+.c.want{outline:3px solid var(--want);outline-offset:1px}
+.dd{display:inline-block;font-size:12px;font-weight:bold;padding:2px 7px;border-radius:6px;background:var(--dbg);color:var(--ink);margin-right:4px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pick i{font-style:normal;color:var(--mut)}
+.plist{margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px}
+.plist[hidden]{display:none}
+#meu{max-height:260px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.pi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pi.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pi .nb{min-width:28px;text-align:center;font-weight:bold;font-size:12px;padding:2px 0;border-radius:6px;background:var(--dbg);color:var(--ink)}
+.pi .nm{flex:1}.pi small{color:var(--mut)}
+.c{min-width:0}
+.c.sel.want{outline:3px solid var(--want);outline-offset:1px;box-shadow:inset 0 0 0 3px var(--acc)}
+.sl{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.sr:first-child{border-top:0}
+.sr small{color:var(--mut)}
+.sr b{min-width:26px;text-align:center;padding:1px 6px;border-radius:6px;background:var(--dbg)}
+.dis{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
+.dis summary{cursor:pointer;padding:10px 0;font-weight:bold;color:var(--mut)}
+.dg{padding:8px 0;border-top:1px solid var(--line)}
+.dr{font-size:13px;font-weight:bold}.dr small{color:var(--mut);font-weight:normal}
+.dn{font-size:13px;color:var(--mut);margin-top:3px}
+.cand.go{cursor:pointer}
+.cand.go:hover,.sr.go:hover{border-color:var(--acc)}
+.sr.go{cursor:pointer}.sr.go:hover{background:var(--bg)}
+.nog{font-size:12px;color:var(--mut);margin-top:6px}
+.flash{background:var(--ok);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.flash .pin{margin-top:6px}
+.c{position:relative}
+.mk{position:absolute;top:2px;right:2px;font-size:11px;line-height:1;padding:2px 4px;border-radius:6px;background:var(--want);color:#fff;font-weight:bold;cursor:pointer}
+#sdet{margin-bottom:12px}
+.sdet{background:var(--card);border:1px solid var(--want);border-left:5px solid var(--want);border-radius:10px;padding:10px 12px;font-size:14px;position:relative}
+.sdet .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.tools .tb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tools button{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.tools button.danger{color:#b3261e}
+.tn{font-size:12px;color:var(--mut);margin:6px 0 0}
+.code{display:block;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;font-size:12px}
+#sst{margin:4px 0 8px;font-weight:bold}
+.tools details summary{cursor:pointer;margin-top:8px}
+</style></head><body><main>
+<h1>Permuta de turnos</h1>
+<p class="sub">Urgencias · diciembre 2026 a junio 2027</p>
+<div class="box">
+<label>¿Quién eres?</label>
+<input type="hidden" id="me" value="30">
+<button type="button" id="meb" class="pick" onclick="toggleMe()"></button>
+<div id="mel" class="plist" hidden><input type="search" id="meq" placeholder="Buscar por nombre o número" oninput="renderMe()"><div id="meu"></div></div>
+<label>Calendario de turnos</label>
+<div class="seg"><button type="button" id="mX" onclick="setMode('X')">1 · Origen</button><button type="button" id="mY" onclick="setMode('Y')">2 · Destino</button></div>
+<div class="pk" id="pk"></div>
+<div id="cal"></div>
+<div class="leg"><span><i class="lg sel"></i>Origen</span><span><i class="lg want"></i>Destino</span></div>
+</div>
+<div id="sdet"></div>
+<div id="out"></div>
+<div id="lista"></div>
+<div class="box tools"><b>Sincronización entre dispositivos</b>
+<div id="sst" class="tn"></div>
+<div id="slogin" hidden><div class="tb"><button type="button" onclick="entrar()">Entrar con Google</button></div>
+<p class="tn">Usa la misma cuenta de Google en todos tus dispositivos.</p></div>
+<div id="sok" hidden><div class="tn" id="smail"></div>
+<div class="tb"><button type="button" onclick="sync()">Sincronizar ahora</button><button type="button" class="danger" onclick="salir()">Cerrar sesión</button></div></div>
+<label>Copia manual</label>
+<div class="tb"><button type="button" onclick="exportar()">Exportar</button><button type="button" onclick="$('imp').click()">Importar</button><input type="file" id="imp" accept="application/json,.json" hidden onchange="importar(this)"><button type="button" class="danger" onclick="borrarTodo()">Borrar todos</button></div>
+<div id="tmsg" class="tn"></div></div>
+<footer>Reglas comprobadas tras el cambio: no más de 2 D seguidas y ninguna D con N (o E) el día anterior. Las E se tratan como noche. Primero aparecen los cambios del mismo tipo de turno (D por D, N por N) y después quienes alargan su descanso con el cambio. Si tu turno de origen es N, solo se proponen compañeros que hacen N ese día. Al tocar una propuesta sin avisos se aplica el cambio en el calendario y queda guardado y sincronizado entre tus dispositivos al iniciar sesión con Google. Los días cambiados llevan una marca ⇄ en la esquina; tócala para ver el cambio. Calendario teórico generado con las cadencias del cuadrante: puede diferir del real. Diciembre 2026 se obtiene prolongando esas cadencias hacia atrás.</footer>
+</main>
+<script>
+const NAMES=["Marta Méndez Fernández", "Belén Mateos Iglesias", "Andrea Luiña Madera", "Ana Castro Fuertes", "Alberto Fernández Arribas", "Sergio Pozo Nuevo", "Nuria Fernández Sobredo", "Noemí Núñez Barros", "Cristina Villalibre", "Sonia Berdasco Suárez", "Adrián Estrada Menéndez", "María Carrizo Boto", "Mónica López Fonticiella", "Ruth Rodríguez", "Carolina Martínez Llana", "Inés Olaya Velázquez", "Blanca Heras Pozas", "Patricia Díaz Gutierrez", "Andrea Irimia", "Mercedes Albuerne Selgas", "Berta Martínez Mengual", "María José Amador Tejón", "Noelia Feito Fernández", "Mª Isabel Rodríguez Rodríguez", "Sandra Ortega Galán", "Juan Hevia González", "Iria Tojo Artos", "Bárbara Rodríguez", "Raimundo García García", "Eric B. Infante Peralta", "Nikolay Ivanov Bankov", "Mónica Gómez Rodríguez", "Marisol Cordero Cervantes", "Luisa Delia Piña Ferreras", "Ana Isabel Municio Heras", "Gloria Ruiz Díaz", "Mario Caballero Álvarez", "Iván García Suárez", "Marta Espina San José", "Arancha Esteban Herreros", "Daniel Fernández García", "Adrianna Picciotto", "Andrea Fernández Suárez", "Laura Fernández Vega", "Juan Álvarez López", "Manuel Galván"];
+const NONN=new Set([2,5,13,20,22,26,29,40]);
+const mod=(a,n)=>((a%n)+n)%n;
+const epers=d=>{const g=mod(d-6,10)+1,p=mod(Math.floor((d+4)/10)+2,4)+1;return (g-1)*4+p};
+const SWAPS=[],OV={};
+function base(i,d){const k=i+':'+d;return k in OV?OV[k]:base0(i,d)}
+function applySw(w){OV[w.me+':'+w.X]=w.same?w.sY:'';
+ if(!w.same){OV[w.me+':'+w.Y]=w.sY;OV[w.b+':'+w.Y]=''}
+ OV[w.b+':'+w.X]=w.sX}
+function rebuild(){for(const k in OV)delete OV[k];SWAPS.forEach(applySw)}
+function base0(i,d){
+ if(i<=40){const g=Math.floor((i-1)/4)+1,p=mod(d-(g-2),10);let s=p==0||p==2?'D':p==3?'N':'';if(s=='N'&&NONN.has(i))s='D';
+  if(!s&&d>=-30&&epers(d)==i)s='E';return s}
+ const c=(x,m)=>{const p=mod(x,m);return p==0||p==2?'D':p==3?'N':''};
+ if(i==41)return c(d-2,9);if(i==42)return c(d-5,9);if(i==43)return c(d+1,9);if(i==44)return c(d+1,10);if(i==45)return c(d-3,10);
+ const p=mod(d-4,10);return p==0||p==3?'D':p==4?'N':(d==1?'E':'')}
+function inVac(i,d){if(i>40)return false;const g=Math.floor((i-1)/4)+1,s=mod(29-9*(g-1),30);return mod(d-s,30)<4}
+const fd=d=>new Date(Date.UTC(2027,0,d)).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const night=s=>s=='N'||s=='E';
+function viol(get,dias){const out=new Set();
+ for(const d of dias){const s=get(d);
+  if(s=='D'&&night(get(d-1)))out.add('D del '+fd(d)+' con noche el día anterior ('+fd(d-1)+')');
+  if(s=='D'&&get(d-1)=='D'&&get(d-2)=='D')out.add('3 D seguidas ('+fd(d-2)+' a '+fd(d)+')');}
+ return [...out]}
+const $=id=>document.getElementById(id);
+const HOY=(()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5)+1})();
+const defMon=()=>{const n=new Date(),m=(n.getFullYear()-2027)*12+n.getMonth();return Math.max(-1,Math.min(5,m))};
+function nextShift(me){for(let d=Math.max(HOY+1,-30);d<=181;d++)if(base(me,d))return d;return null}
+let X0=null,Y0=null,mon=defMon(),mode='Y';
+const grp=i=>i<=40?'grupo '+(Math.floor((i-1)/4)+1):'facultativo';
+function paintMe(){const k=+$('me').value;$('meb').innerHTML='<span><b>'+k+'</b> · '+NAMES[k-1]+'</span><i>▾</i>'}
+function renderMe(){const q=$('meq').value.trim().toLowerCase(),cur=+$('me').value;
+ $('meu').innerHTML=NAMES.map((n,i)=>({n,k:i+1})).filter(o=>!q||(o.k+' '+o.n).toLowerCase().includes(q)).map(o=>
+  '<button type="button" class="pi'+(o.k==cur?' on':'')+'" onclick="setMe('+o.k+')"><span class="nb">'+o.k+'</span><span class="nm">'+o.n+'</span><small>'+grp(o.k)+'</small></button>').join('')||'<div class="empty">Sin resultados</div>'}
+function toggleMe(){const l=$('mel');l.hidden=!l.hidden;if(!l.hidden){$('meq').value='';renderMe()}}
+function setMe(k){FLASH='';$('me').value=k;$('mel').hidden=true;X0=null;Y0=null;mon=defMon();mode='Y';paintMe();fillT()}
+const MS=['Diciembre','Enero','Febrero','Marzo','Abril','Mayo','Junio'];
+function setMode(m){mode=m;fillT()}
+function fillT(){const me=+$('me').value;const mark={};SWAPS.forEach((w,k)=>{if(w.me==me){mark[w.X]=k;if(!w.same)mark[w.Y]=k}});
+ if(X0==null)X0=nextShift(me);
+ const first=Date.UTC(2027,mon,1),nd=new Date(Date.UTC(2027,mon+1,0)).getUTCDate(),off=(new Date(first).getUTCDay()+6)%7,d0=Math.round((first-Date.UTC(2027,0,1))/864e5)+1;
+ let h='<div class="mh"><button type="button" onclick="mv(-1)"'+(mon==-1?' disabled':'')+'>‹</button><b>'+MS[mon+1]+' '+(mon<0?2026:2027)+'</b><button type="button" onclick="mv(1)"'+(mon==5?' disabled':'')+'>›</button></div><div class="cg">';
+ 'LMXJVSD'.split('').forEach(w=>h+='<i>'+w+'</i>');
+ for(let k=0;k<off;k++)h+='<span></span>';
+ for(let i=1;i<=nd;i++){const d=d0+i-1,s=base(me,d),cls=['c',s,d==X0?'sel':'',d==Y0?'want':''].filter(Boolean).join(' ');
+  h+='<button type="button" class="'+cls+'" onclick="pick('+d+')"><em>'+i+'</em><u>'+(s||'·')+'</u>'+(mark[d]!=null?'<span class="mk" onclick="event.stopPropagation();showSw('+mark[d]+')">⇄</span>':'')+'</button>'}
+ $('cal').innerHTML=h+'</div>';
+ $('mX').className=mode=='X'?'on':'';$('mY').className=mode=='Y'?'on':'';
+ $('pk').innerHTML=(X0!=null?'Origen: <b>'+fd(X0)+'</b> ('+base(me,X0)+')':'Elige el turno de origen')+' · '+(Y0!=null?'Destino: <b>'+fd(Y0)+'</b>'+(Y0==X0?' · mismo día':''):'Elige el día de destino');
+ renderSw();renderLista();run()}
+function mv(n){mon+=n;fillT()}
+function pick(d){const me=+$('me').value;FLASH='';
+ if(mode=='X'){if(!base(me,d))return;X0=d;if(Y0==null)mode='Y'}
+ else{Y0=d}
+ fillT()}
+function runLen(g,d){let n=1,k=d-1;while(!g(k)&&n<30){n++;k--}k=d+1;while(!g(k)&&n<30){n++;k++}return n}
+function disc(dis){if(!dis.length)return '';
+ const m=new Map();dis.forEach(o=>o.why.forEach(w=>{if(!m.has(w))m.set(w,[]);m.get(w).push(o.b)}));
+ const g=[...m.entries()].sort((a,c)=>c[1].length-a[1].length);
+ return '<details class="dis"><summary>Descartados · '+dis.length+'</summary>'+g.map(([w,bs])=>'<div class="dg"><div class="dr">'+w+' <small>('+bs.length+')</small></div><div class="dn">'+bs.map(b=>NAMES[b-1]).join(' · ')+'</div></div>').join('')+'</details>'}
+let CUR=[],FLASH='';
+function ap(i){const p=CUR[i];if(!p||p.wa.length)return;
+ const w=p.sw;w.id=newId();w.t=Date.now();SWAPS.push(w);save();rebuild();
+ FLASH=w.same?'Cambio aplicado con '+NAMES[w.b-1]+' el '+fd(w.X)+': '+w.sX+' ↔ '+w.sY
+  :'Cambio aplicado con '+NAMES[w.b-1]+': cedes el '+fd(w.X)+' ('+w.sX+') y trabajas el '+fd(w.Y)+' ('+w.sY+')';
+ X0=null;Y0=null;mode='Y';fillT();pushSync()}
+function undo(){const w=SWAPS.pop();if(w)TOMB.push(w.id);save();rebuild();FLASH='';SHOW=null;X0=null;Y0=null;mode='Y';fillT();pushSync()}
+const KEY='permutas-urgencias-2027-cambios',FN='permutas-cambios.json';
+const TOMB=[];let UID=null,EMAIL='',REMOTE_UNSUB=null,busy=false,pending=false,SHOW=null;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function state(){return {v:2,cambios:SWAPS,borrados:TOMB}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');
+ const arr=Array.isArray(v)?v:((v&&v.cambios)||[]),tb=(v&&v.borrados)||[];
+ arr.forEach((w,i)=>{if(!w.id)w.id='L'+i+'-'+w.me+'-'+w.X+'-'+w.Y;if(w.t==null)w.t=0;SWAPS.push(w)});
+ tb.forEach(x=>TOMB.push(x))}catch(e){}
+ SWAPS.sort((x,y)=>x.t-y.t)}
+function merge(rem){const tomb=new Set([...TOMB,...(rem.borrados||[])]);const m=new Map();
+ [...SWAPS,...(rem.cambios||[])].forEach(w=>{if(!tomb.has(w.id)&&!m.has(w.id))m.set(w.id,w)});
+ SWAPS.length=0;[...m.values()].sort((x,y)=>x.t-y.t).forEach(w=>SWAPS.push(w));
+ TOMB.length=0;tomb.forEach(x=>TOMB.push(x))}
+function setSt(m){$('sst').textContent=m}
+function uiSync(){const on=!!UID;$('slogin').hidden=on;$('sok').hidden=!on;$('smail').textContent=on?EMAIL:'';
+ setSt(on?'Sesión iniciada. Los cambios se sincronizan entre tus dispositivos.':'Sin sesión: los cambios solo se guardan en este dispositivo.')}
+function entrar(){if(!window.FB){$('tmsg').textContent='Firebase todavía no está cargado. Recarga la página.';return}FB.login()}
+async function salir(){if(!confirm('¿Cerrar sesión? Los cambios de este dispositivo se mantienen.'))return;await FB.logout()}
+async function sync(){if(!UID)return;if(busy){pending=true;return}busy=true;setSt('Sincronizando…');
+ try{const rem=await FB.read(UID);if(rem)merge(rem);SHOW=null;rebuild();save();
+  await FB.write(UID,state());
+  setSt('Sincronizado a las '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));
+  fillT()}
+ catch(e){setSt('No se pudo sincronizar: '+(e.message||e.code)+'. Los cambios siguen guardados en este dispositivo.')}
+ busy=false;if(pending){pending=false;sync()}}
+function onRemote(rem){if(!rem)return;const antes=JSON.stringify(state());merge(rem);
+ if(JSON.stringify(state())!==antes){SHOW=null;rebuild();save();fillT();setSt('Cambios recibidos de otro dispositivo.')}}
+function pushSync(){sync()}
+function exportar(){const b=new Blob([JSON.stringify(state(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='permutas-cambios.json';document.body.appendChild(a);a.click();a.remove()}
+function importar(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result),arr=Array.isArray(j)?j:j.cambios;
+   if(!Array.isArray(arr)||!arr.every(w=>w&&typeof w.me=='number'&&typeof w.b=='number'&&typeof w.X=='number'&&typeof w.Y=='number'&&typeof w.sX=='string'&&typeof w.sY=='string'))throw 0;
+   arr.forEach(w=>{if(!w.id)w.id=newId();if(w.t==null)w.t=Date.now()});
+   merge({cambios:arr,borrados:(j.borrados||[])});save();rebuild();SHOW=null;FLASH='';X0=null;Y0=null;mode='Y';fillT();
+   $('tmsg').textContent='Importados '+arr.length+' cambios.';pushSync()}
+  catch(e){$('tmsg').textContent='El archivo no es válido.'}};
+ r.readAsText(f);inp.value=''}
+async function borrarTodo(){if(!confirm('¿Borrar todos los cambios (también en los demás dispositivos)?'))return;
+ if(UID){try{const rem=await FB.read(UID);if(rem)merge(rem)}catch(e){}}
+ SWAPS.forEach(w=>TOMB.push(w.id));SWAPS.length=0;save();rebuild();SHOW=null;FLASH='';fillT();
+ $('tmsg').textContent='Cambios borrados.';pushSync()}
+let SHOW2=null;
+function showSw(k){SHOW=k;renderSw()}
+function hideSw(){SHOW=null;renderSw()}
+function renderSw(){const w=SWAPS[SHOW],d=$('sdet');
+ if(!w){d.innerHTML='';return}
+ const n=NAMES[w.b-1]+' · '+grp(w.b),who=NAMES[w.me-1].split(' ')[0];
+ d.innerHTML='<div class="sdet"><button type="button" class="x" onclick="hideSw()" aria-label="Cerrar">×</button><b>Cambio hecho</b><div class="what">'+
+  (w.same?'El '+fd(w.X)+': '+who+' cambia su <b>'+w.sX+'</b> por <b>'+w.sY+'</b> con '+n+'.'
+   :who+' cede el <b>'+fd(w.X)+'</b> ('+w.sX+') y trabaja el <b>'+fd(w.Y)+'</b> ('+w.sY+') con '+n+'.')+'</div></div>'}
+function renderLista(){const l=$('lista');
+ if(!SWAPS.length){l.innerHTML='<div class="empty">Todavía no hay cambios aplicados.</div>';return}
+ l.innerHTML='<div class="empty">Cambios aplicados · '+SWAPS.length+'</div><div class="sl">'+
+  SWAPS.map((w,k)=>({w,k})).reverse().map(({w,k})=>'<div class="sr go" onclick="showSw('+k+')"><span>'+NAMES[w.me-1].split(' ')[0]+' con '+NAMES[w.b-1].split(' ')[0]+' <small>· '+(w.same?fd(w.X):fd(w.X)+' → '+fd(w.Y))+'</small></span><b>'+(w.same?w.sX+'↔'+w.sY:w.sX+'→'+w.sY)+'</b></div>').join('')+'</div>'}
+function run(){
+ const me=+$('me').value,X=X0,Y=Y0,out=$('out');
+ const F=FLASH?'<div class="flash">'+FLASH+' <button type="button" class="pin" onclick="undo()">Deshacer</button></div>':'';
+ CUR=[];
+ const mk=(sw,wa)=>{CUR.push({sw,wa});return CUR.length-1};
+ if(Y==null){out.innerHTML=F+'<div class="empty">Pulsa en el calendario el día de destino (se marcará en verde). Si pulsas el mismo día de origen, verás quién puede hacer el turno contrario ese día.</div>';return}
+ if(Y==X){const sX=base(me,X),res=[],dis=[];
+  for(let b=1;b<=46;b++){if(b==me)continue;const sY=base(b,X);
+   if(!sY){dis.push({b,why:['Libra el '+fd(X)+': no tiene turno que cubrir']});continue}
+   if((sX=='D')==(sY=='D')){dis.push({b,why:['Hace el mismo tipo de turno que tú ('+(sX=='D'?'D':'N/E')+') ese día: no es un cambio al turno contrario']});continue}
+   const gA=d=>d==X?sY:base(me,d),gB=d=>d==X?sX:base(b,d),dias=[X-2,X-1,X,X+1,X+2],vb=viol(gB,dias);
+   if(vb.length){dis.push({b,why:vb.map(v=>'Incumpliría las reglas tras el cambio: '+v)});continue}
+   res.push({b,sY,wa:viol(gA,dias),vac:inVac(b,X)})}
+  res.sort((p,q)=>p.wa.length-q.wa.length||p.b-q.b);
+  res.forEach(r=>r.i=mk({me,b:r.b,X,Y:X,sX,sY:r.sY,same:true},r.wa));
+  const ok=res.filter(r=>!r.wa.length&&!r.vac),aw=res.filter(r=>r.wa.length||r.vac);
+  const card=(r,inner)=>'<div class="cand'+(r.wa.length?'':' go')+'"'+(r.wa.length?'':' onclick="ap('+r.i+')"')+'>'+inner+
+   (r.wa.length?'<div class="nog">No aplicable: tiene avisos</div>':'<div class="nog">Toca para aplicar</div>')+'</div>';
+  let H='';
+  if(res.length){
+   H='<div class="cand"><b>Cambio el mismo día · '+fd(X)+'</b><div class="what"><span class="dd">'+sX+' ↔ '+(sX=='D'?'N/E':'D')+'</span> Tu <b>'+sX+'</b> por el turno contrario de un compañero ese día</div></div>';
+   if(ok.length)H+='<div class="empty">Sin advertencias · '+ok.length+'</div><div class="sl">'+ok.map(r=>'<div class="sr go" onclick="ap('+r.i+')"><span>'+NAMES[r.b-1]+' <small>· '+grp(r.b)+'</small></span><b>'+r.sY+'</b></div>').join('')+'</div>';
+   if(aw.length)H+='<div class="empty">Con advertencias o vacaciones · '+aw.length+'</div>'+aw.map(r=>card(r,
+    '<b>'+NAMES[r.b-1]+'</b> <small>· '+grp(r.b)+' · hace '+r.sY+'</small>'+
+    r.wa.map(w=>'<div class="w">⚠ Aviso para ti: '+w+'</div>').join('')+
+    (r.vac?'<div class="n">Está en un bloque de vacaciones de su grupo: confirma que no es quien las disfruta.</div>':''))).join('');
+  } else H='<div class="empty">Nadie puede hacer el turno contrario ese día cumpliendo las reglas.</div>';
+  out.innerHTML=F+H+disc(dis);return}
+ if(base(me,Y)){out.innerHTML=F+'<div class="empty">Ese día ya te toca trabajar: elige un destino en un día libre.</div>';return}
+ const sX=base(me,X),res=[],dis=[];
+ for(let b=1;b<=46;b++){if(b==me)continue;const sY=base(b,Y),w=[];
+  if(!sY)w.push('Libra el '+fd(Y)+': no tiene turno que puedas coger');
+  if(base(b,X))w.push('Ya trabaja el '+fd(X)+': no puede cubrir tu turno');
+  if(sX=='N'&&sY&&sY!='N')w.push('Tu turno de origen es N y ese día hace '+sY+': solo se muestran quienes hacen N');
+  if(w.length){dis.push({b,why:w});continue}
+  const gA=d=>d==X?'':d==Y?sY:base(me,d),gB=d=>d==Y?'':d==X?sX:base(b,d),dias=[X-2,X-1,X,X+1,X+2,Y-2,Y-1,Y,Y+1,Y+2],vb=viol(gB,dias);
+  if(vb.length){dis.push({b,why:vb.map(v=>'Incumpliría las reglas tras el cambio: '+v)});continue}
+  const wa=viol(gA,dias),vac=inVac(b,X)||inVac(b,Y);
+  const r0=runLen(d=>base(b,d),X),r1=runLen(gB,Y);res.push({b,sY,wa,vac,r0,r1,gain:r1-r0,dd:sX==sY})}
+ res.sort((p,q)=>(q.dd-p.dd)||(q.gain>0)-(p.gain>0)||p.wa.length-q.wa.length||q.gain-p.gain||p.b-q.b);
+ res.forEach(r=>r.i=mk({me,b:r.b,X,Y,sX,sY:r.sY,same:false},r.wa));
+ let H='';
+ if(res.length){
+  H='<div class="empty">'+res.length+(res.length==1?' propuesta':' propuestas')+(res.some(r=>r.dd)?' · primero los cambios '+sX+' por '+sX:'')+(sX=='N'?' · solo compañeros que hacen N':'')+'</div>'+res.map(r=>
+   '<div class="cand'+(r.wa.length?'':' go')+'"'+(r.wa.length?'':' onclick="ap('+r.i+')"')+'><b>'+NAMES[r.b-1]+'</b> <small>· '+grp(r.b)+'</small>'+
+   '<div class="what">'+(r.dd?'<span class="dd">'+sX+' por '+sX+'</span> ':'')+'Tú trabajas la <b>'+r.sY+'</b> del '+fd(Y)+' · '+NAMES[r.b-1].split(' ')[0]+' trabaja la <b>'+sX+'</b> del '+fd(X)+'</div>'+
+   (r.gain>0?'<div class="r">★ Le alarga el descanso: pasa de '+r.r0+' a '+r.r1+' días libres seguidos</div>':'')+r.wa.map(w=>'<div class="w">⚠ Aviso para ti: '+w+'</div>').join('')+
+   (r.vac?'<div class="n">Está en un bloque de vacaciones de su grupo: confirma que no es quien las disfruta.</div>':'')+
+   (r.wa.length?'<div class="nog">No aplicable: tiene avisos</div>':'<div class="nog">Toca para aplicar</div>')+'</div>').join('');
+ } else H='<div class="empty">No hay compañeros que cumplan las reglas para este cambio.</div>';
+ out.innerHTML=F+H+disc(dis)}
+load();rebuild();paintMe();uiSync();fillT();
+document.addEventListener('fbready',()=>{
+ FB.onUser(u=>{UID=u?u.uid:null;EMAIL=u?(u.email||''):'';
+  if(REMOTE_UNSUB){REMOTE_UNSUB();REMOTE_UNSUB=null}
+  uiSync();
+  if(UID){REMOTE_UNSUB=FB.listen(UID,onRemote);sync()}})});
+</script><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({
+  apiKey:"AIzaSyDf9IRBgsk2Vg3E5ePMnSl3PCRJHADvWM8",
+  authDomain:"turnosurg.firebaseapp.com",
+  projectId:"turnosurg",
+  storageBucket:"turnosurg.firebasestorage.app",
+  messagingSenderId:"600232167093",
+  appId:"1:600232167093:web:94d47c21017ed23f7020fc"
+});
+const auth=getAuth(app),db=getFirestore(app);
+window.FB={
+ login:()=>signInWithRedirect(auth,new GoogleAuthProvider()),
+ logout:()=>signOut(auth),
+ onUser:cb=>onAuthStateChanged(auth,cb),
+ read:async uid=>{const s=await getDoc(doc(db,'permutas',uid));return s.exists()?s.data():null},
+ write:(uid,data)=>setDoc(doc(db,'permutas',uid),data),
+ listen:(uid,cb)=>onSnapshot(doc(db,'permutas',uid),s=>{if(s.exists()&&!s.metadata.hasPendingWrites)cb(s.data())})
+};
+getRedirectResult(auth).catch(e=>console.error(e));
+document.dispatchEvent(new Event('fbready'));
+</script>
+</body></html>
